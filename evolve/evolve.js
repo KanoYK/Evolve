@@ -11,8 +11,10 @@ self.addEventListener('message', function(e){
     const data = e.data;
     switch (data.loop) {
         case 'start':
+            clearTimeout(timerId);
             loopInterval = data.period;
             loopHist = new Array(loopN).fill(0);
+            loopIdx = 0;
             loopSkew = 0;
             loopRun = true;
             loopTargTs = performance.now() + loopInterval;

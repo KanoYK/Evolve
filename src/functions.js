@@ -139,6 +139,13 @@ export function gameLoop(act){
     }
 }
 
+export function setGameSpeed(speed){
+    webWorker.speed = speed;
+    if (webWorker.s && webWorker.w){
+        webWorker.w.postMessage({ loop: 'start', period: loopTimers().mainTimer });
+    }
+}
+
 // Computes the relative to default duration of a single loop (common for all three loop types).
 // Note that these values are not tied to the time_multiplier from fastLoop - the relative speed of time in the game
 // is controlled by loop lengths.
@@ -164,8 +171,8 @@ export function loopTimers(){
     const aTimeMultiplier = atrack.t > 0 ? 1 / timeAccelerationFactor : 1;
     return {
         webWorkerMainTimer,
-        mainTimer: Math.ceil(webWorkerMainTimer * aTimeMultiplier),
-        longTimer: Math.ceil(baseLongTimer * aTimeMultiplier),
+        mainTimer: Math.ceil(webWorkerMainTimer * aTimeMultiplier) / webWorker.speed,
+        longTimer: Math.ceil(baseLongTimer * aTimeMultiplier) / webWorker.speed,
         baseLongTimer,
         timeAccelerationFactor,
     };

@@ -1,7 +1,7 @@
 import { global, save, seededRandom, webWorker, intervals, keyMap, atrack, resizeGame, breakdown, sizeApproximation, keyMultiplier, power_generated, p_on, support_on, int_on, gal_on, spire_on, set_qlevel, quantum_level, callback_queue, active_rituals } from './vars.js';
 import { loc } from './locale.js';
 import { unlockAchieve, checkAchievements, drawAchieve, alevel, universeAffix, challengeIcon, unlockFeat, checkAdept } from './achieve.js';
-import { gameLoop, vBind, popover, clearPopper, flib, tagEvent, timeCheck, arpaTimeCheck, timeFormat, powerModifier, resetResBuffer, modRes, initMessageQueue, messageQueue, calc_mastery, calcPillar, darkEffect, calcQueueMax, calcRQueueMax, buildQueue, shrineBonusActive, getShrineBonus, eventActive, easterEggBind, trickOrTreatBind, powerGrid, deepClone, addATime, exceededATimeThreshold, loopTimers, calcQuantumLevel, drawPet } from './functions.js';
+import { gameLoop, setGameSpeed, vBind, popover, clearPopper, flib, tagEvent, timeCheck, arpaTimeCheck, timeFormat, powerModifier, resetResBuffer, modRes, initMessageQueue, messageQueue, calc_mastery, calcPillar, darkEffect, calcQueueMax, calcRQueueMax, buildQueue, shrineBonusActive, getShrineBonus, eventActive, easterEggBind, trickOrTreatBind, powerGrid, deepClone, addATime, exceededATimeThreshold, loopTimers, calcQuantumLevel, drawPet } from './functions.js';
 import { races, traits, racialTrait, orbitLength, servantTrait, randomMinorTrait, biomes, planetTraits, shapeShift, fathomCheck, blubberFill, cleanRemoveTrait } from './races.js';
 import { defineResources, resource_values, spatialReasoning, craftCost, plasmidBonus, faithBonus, faithTempleCount, tradeRatio, craftingRatio, crateValue, containerValue, tradeSellPrice, tradeBuyPrice, atomic_mass, supplyValue, galaxyOffers } from './resources.js';
 import { defineJobs, job_desc, loadFoundry, farmerValue, jobName, jobScale, workerScale, limitCraftsmen, loadServants} from './jobs.js';
@@ -12996,4 +12996,26 @@ if (global.race['start_cataclysm']){
 }
 
 mountResourceEditor(global, () => save.setItem('evolved', LZString.compressToUTF16(JSON.stringify(global))));
+const speedControls = document.createElement('span');
+speedControls.id = 'gameSpeedControls';
+speedControls.setAttribute('role', 'group');
+speedControls.setAttribute('aria-label', global.settings.locale.startsWith('zh') ? '游戏倍速' : 'Game speed');
+for (const speed of [1, 2, 4]){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = speed === 1 ? 'button is-small is-info' : 'button is-small';
+    button.textContent = `${speed}×`;
+    button.setAttribute('aria-pressed', String(speed === 1));
+    button.addEventListener('click', () => {
+        if (speed === webWorker.speed) return;
+        setGameSpeed(speed);
+        for (const choice of speedControls.children){
+            const active = choice === button;
+            choice.classList.toggle('is-info', active);
+            choice.setAttribute('aria-pressed', String(active));
+        }
+    });
+    speedControls.append(button);
+}
+document.querySelector('#resourceEditorButton').before(speedControls);
 resizeGame();

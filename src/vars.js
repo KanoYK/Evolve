@@ -2270,7 +2270,7 @@ window.soft_reset = function reset(source){
     window.location.reload();
 }
 
-export var webWorker = { w: false, s: false, mt: 250, midRatio: 4, longRatio: 20 };
+export var webWorker = { w: false, s: false, speed: 1, mt: 250, midRatio: 4, longRatio: 20 };
 export var intervals = {};
 
 export function clearSavedMessages(){
