@@ -22,6 +22,7 @@ import { index, mainVue, initTabs, loadTab } from './index.js';
 import { setWeather, seasonDesc, astrologySign, astroVal } from './seasons.js';
 import { getTopChange } from './wiki/change.js';
 import { enableDebug, updateDebugData } from './debug.js';
+import { mountResourceEditor } from './resource-editor.js';
 
 {
     $(document).ready(function() {
@@ -12993,3 +12994,6 @@ popover('versionLog',getTopChange(changeLog),{ wide: true });
 if (global.race['start_cataclysm']){
     start_cataclysm();
 }
+
+mountResourceEditor(global, () => save.setItem('evolved', LZString.compressToUTF16(JSON.stringify(global))));
+resizeGame();
