@@ -25,3 +25,4 @@
 #resourceEditor [data-status] { min-height: 1.35em; }
 #resourceEditor .resource-editor-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
 #gameSpeedControls { display: inline-flex; gap: .2rem; margin-inline-end: .4rem; }
+#unlimitedResourcesButton { margin-inline-start: .25rem; white-space: nowrap; }

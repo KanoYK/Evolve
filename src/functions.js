@@ -13,6 +13,7 @@ import { universeLevel, universeAffix, alevel } from './achieve.js';
 import { astrologySign, astroVal } from './seasons.js';
 import { shipCosts, TPShipDesc } from './truepath.js';
 import { mechCost, mechDesc } from './portal.js';
+import { unlimitedResources } from './resource-editor.js';
 
 var popperRef = false;
 export function popover(id,content,opts){
@@ -916,6 +917,9 @@ export function harmonyEffect(){
 }
 
 export function timeCheck(c_action,track,detailed,reqMet){
+    if (unlimitedResources){
+        return detailed && c_action.cost ? { t: 0, r: false, s: {} } : 0;
+    }
     reqMet = typeof reqMet === 'undefined' ? true : reqMet;
     if (c_action.cost){
         let time = 0;
@@ -1021,6 +1025,9 @@ export function timeCheck(c_action,track,detailed,reqMet){
 // Note: remain is a fraction between 0 and 1 representing the fraction of
 // remaining arpa segments to be completed
 export function arpaTimeCheck(project, remain, track, detailed){
+    if (unlimitedResources){
+        return detailed ? { t: 0, r: false, s: {} } : 0;
+    }
     let offset = track && track.id[project.id] ? track.id[project.id] : false;
     let costs = arpaAdjustCosts(project.cost,offset);
     let allRemainingSegmentsTime = 0;

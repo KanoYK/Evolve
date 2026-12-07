@@ -1,3 +1,35 @@
+export let unlimitedResources = false;
+
+export function isResourceCost(resource){
+    return !['Morale', 'Army', 'HellArmy', 'Troops', 'Structs', 'Bool', 'Custom'].includes(resource);
+}
+
+export function mountUnlimitedResources(game, onToggle){
+    const zh = game.settings.locale.startsWith('zh');
+    const label = zh ? '资源无限' : 'Unlimited resources';
+    const button = document.createElement('button');
+    button.id = 'unlimitedResourcesButton';
+    button.type = 'button';
+    button.className = 'button is-small';
+    button.title = zh ? '升级无需消耗资源，也不受仓储上限限制' : 'Upgrade without spending resources or meeting storage caps';
+
+    function updateButton(){
+        const status = zh ? (unlimitedResources ? '开' : '关') : (unlimitedResources ? 'On' : 'Off');
+        button.textContent = `${label} · ${status}`;
+        button.setAttribute('aria-label', label);
+        button.setAttribute('aria-pressed', String(unlimitedResources));
+        button.classList.toggle('is-info', unlimitedResources);
+    }
+
+    button.addEventListener('click', () => {
+        unlimitedResources = !unlimitedResources;
+        updateButton();
+        onToggle();
+    });
+    updateButton();
+    document.querySelector('#resourceEditorButton').after(button);
+}
+
 export function mountResourceEditor(game, persist) {
     const zh = game.settings.locale.startsWith('zh');
     const text = zh ? {

@@ -8,6 +8,7 @@ import { govActive, defineGovernor } from './governor.js';
 import { highPopAdjust } from './prod.js';
 import { unlockFeat } from './achieve.js';
 import { loc } from './locale.js';
+import { unlimitedResources } from './resource-editor.js';
 
 export function arpa(type) {
     switch(type){
@@ -1531,6 +1532,9 @@ export const bloodPool = {
 }
 
 function payCrispr(gene){
+    if (unlimitedResources){
+        return true;
+    }
     let afford = true;
     let costs = genePool[gene].cost;
     Object.keys(costs).forEach(function(res){
@@ -1558,6 +1562,9 @@ function payCrispr(gene){
 
 export function payBloodPrice(costs){
     if (checkCosts(costs)){
+        if (unlimitedResources){
+            return true;
+        }
         Object.keys(costs).forEach(function (res){
             global.prestige[res].count -= costs[res]();
         });
@@ -1682,6 +1689,9 @@ function checkRequirements(tech){
 }
 
 function payArpaCosts(costs){
+    if (unlimitedResources){
+        return true;
+    }
     costs = arpaAdjustCosts(costs);
     if (checkArpaCosts(costs)){
         Object.keys(costs).forEach(function (res){
@@ -2160,8 +2170,8 @@ function genetics(){
                     while (curr_iteration < iterations && can_purchase){
                         let cost = fibonacci(global.race.minor[t] ? global.race.minor[t] + 4 : 4);
                         if (t === 'mastery'){ cost *= 5; }
-                        if (global.resource.Genes.amount >= cost){
-                            global.resource.Genes.amount -= cost;
+                        if (unlimitedResources || global.resource.Genes.amount >= cost){
+                            if (!unlimitedResources) global.resource.Genes.amount -= cost;
                             global.race.minor[t] ? global.race.minor[t]++ : global.race.minor[t] = 1;
                             global.race[t] ? global.race[t]++ : global.race[t] = 1;
                             redraw = true;
@@ -2189,8 +2199,8 @@ function genetics(){
                     while (curr_iteration < iterations && can_purchase){
                         let cost = fibonacci(global.genes.minor[t] ? global.genes.minor[t] + 4 : 4);
                         if (t === 'mastery'){ cost *= 2; }
-                        if (global.prestige.Phage.count >= cost){
-                            global.prestige.Phage.count -= cost;
+                        if (unlimitedResources || global.prestige.Phage.count >= cost){
+                            if (!unlimitedResources) global.prestige.Phage.count -= cost;
                             global.genes.minor[t] ? global.genes.minor[t]++ : global.genes.minor[t] = 1;
                             global.race[t] ? global.race[t]++ : global.race[t] = 1;
                             redraw = true;
@@ -2216,8 +2226,8 @@ function genetics(){
                     }
                     let cost = rmCost(t,false);
                     let res = global.race.universe === 'antimatter' ? 'AntiPlasmid' : 'Plasmid';
-                    if (global.prestige[res].count >= cost){
-                        global.prestige[res].count -= cost;
+                    if (unlimitedResources || global.prestige[res].count >= cost){
+                        if (!unlimitedResources) global.prestige[res].count -= cost;
                         let rank = global.race[t];
                         delete global.race[t];
                         if (!global.race['modified']){
@@ -2255,8 +2265,8 @@ function genetics(){
                     }
                     let cost = addCost(t,false);
                     let res = global.race.universe === 'antimatter' ? 'AntiPlasmid' : 'Plasmid';
-                    if (global.prestige[res].count >= cost){
-                        global.prestige[res].count -= cost;
+                    if (unlimitedResources || global.prestige[res].count >= cost){
+                        if (!unlimitedResources) global.prestige[res].count -= cost;
                         global.race[t] = 1;
                         if (!global.race.hasOwnProperty('modified')){
                             global.race['modified'] = {
@@ -2293,12 +2303,12 @@ function genetics(){
                 genePurchasable(t){
                     let cost = fibonacci(global.race.minor[t] ? global.race.minor[t] + 4 : 4);
                     if (t === 'mastery'){ cost *= 5; }
-                    return global.resource.Genes.amount >= cost;
+                    return unlimitedResources || global.resource.Genes.amount >= cost;
                 },
                 phagePurchasable(t){
                     let cost = fibonacci(global.genes.minor[t] ? global.genes.minor[t] + 4 : 4);
                     if (t === 'mastery'){ cost *= 2; }
-                    return global.prestige.Phage.count >= cost;
+                    return unlimitedResources || global.prestige.Phage.count >= cost;
                 }
             }
         });
@@ -2312,7 +2322,7 @@ function genetics(){
                 classes: `has-background-light has-text-dark`
             });
 
-            if (global.prestige.Phage.count > 0){
+            if (unlimitedResources || global.prestige.Phage.count > 0){
                 popover(`popGenetrait${t}`, function(){
                     return mPhageCost(t);
                 },
@@ -2394,7 +2404,7 @@ function bindTrait(breakdown,trait){
     let m_trait = $(`<div class="trait t-${trait} traitRow"></div>`);
     let gene = $(`<h4 class="is-sr-only">${trait}</h4><span v-bind:class="['basic-button', 'gene', 'gbuy', genePurchasable('${trait}') ? '' : 'has-text-fade']" role="button" :aria-label="geneCost('${trait}')" @click="gene('${trait}')">${global.resource.Genes.name} (${global.race.minor[trait] || 0})</span>`);
     m_trait.append(gene);
-    if (global.prestige.Phage.count > 0){
+    if (unlimitedResources || global.prestige.Phage.count > 0){
         let phage = $(`<span v-bind:class="['basic-button', 'gene', 'pbuy', phagePurchasable('${trait}') ? '' : 'has-text-fade']" role="button" :aria-label="phageCost('${trait}')" @click="phage('${trait}')">${loc('resource_Phage_name')} (${global.genes.minor[trait] || 0})</span>`);
         m_trait.append(phage);
     }
@@ -2500,7 +2510,9 @@ function addProject(parent,project){
                 },
                 arpaProjectSRCosts(id,project){
                     let inc = id === '100' ? 100 - global.arpa[project].complete : id;
-                    var cost = `Construct ${inc}%. Costs:`;
+                    var cost = `Construct ${inc}%.`;
+                    if (unlimitedResources) return cost;
+                    cost += ' Costs:';
                     var costs = arpaAdjustCosts(arpaProjects[project].cost);
                     Object.keys(costs).forEach(function (res){
                         var res_cost = +(costs[res]() * (inc / 100)).toFixed(0);
@@ -2615,6 +2627,9 @@ export function buildArpa(pro,num,update,queue){
 }
 
 export function arpaProjectCosts(id,project){
+    if (unlimitedResources){
+        return $('<div>').text(global.settings.locale.startsWith('zh') ? '无需资源' : 'No resources required');
+    }
     let inc = id === 100 ? 100 - global.arpa[project].complete : id;
     var cost = $('<div></div>');
     var costs = arpaAdjustCosts(arpaProjects[project].cost);

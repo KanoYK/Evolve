@@ -22,7 +22,7 @@ import { index, mainVue, initTabs, loadTab } from './index.js';
 import { setWeather, seasonDesc, astrologySign, astroVal } from './seasons.js';
 import { getTopChange } from './wiki/change.js';
 import { enableDebug, updateDebugData } from './debug.js';
-import { mountResourceEditor } from './resource-editor.js';
+import { mountResourceEditor, mountUnlimitedResources } from './resource-editor.js';
 
 {
     $(document).ready(function() {
@@ -13018,4 +13018,9 @@ for (const speed of [1, 2, 4]){
     speedControls.append(button);
 }
 document.querySelector('#resourceEditorButton').before(speedControls);
+mountUnlimitedResources(global, () => {
+    if (document.getElementById('genes')) arpa('Crispr');
+    if (document.getElementById('blood')) arpa('Blood');
+    if (document.getElementById('geneticBreakdown')) arpa('Genetics');
+});
 resizeGame();

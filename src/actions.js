@@ -17,6 +17,7 @@ import { techList, techPath } from './tech.js';
 import { defineGovernor, govActive, removeTask, gov_tasks } from './governor.js';
 import { bioseed } from './resets.js';
 import { loadTab } from './index.js';
+import { unlimitedResources, isResourceCost } from './resource-editor.js';
 
 export const actions = {
     evolution: {
@@ -7151,10 +7152,11 @@ function srDesc(c_action,old){
         else {
             desc = desc + loc('not_affordable') + '. ';
         }
-        desc = desc + 'Costs: ';
         let type = c_action.id.split('-')[0];
         var costs = type !== 'genes' && type !== 'blood' ? adjustCosts(c_action) : c_action.cost;
-        Object.keys(costs).forEach(function (res){
+        const listedCosts = Object.keys(costs).filter(res => !unlimitedResources || !isResourceCost(res));
+        if (listedCosts.length > 0) desc = desc + 'Costs: ';
+        listedCosts.forEach(function (res){
             if (res === 'Custom'){
                 let custom = costs[res]();
                 desc = desc + custom.label;
@@ -7278,6 +7280,9 @@ export function actionDesc(parent,c_action,obj,old,action,a_type,bres){
 
         var costs = type !== 'genes' && type !== 'blood' ? adjustCosts(c_action) : c_action.cost;
         Object.keys(costs).forEach(function (res){
+            if (unlimitedResources && isResourceCost(res)){
+                return;
+            }
             if (res === 'Custom'){
                 let custom = costs[res]();
                 cost.append($(`<div>${custom.label}</div>`));
@@ -7532,6 +7537,9 @@ export function updateDesc(c_action,category,action){
 export function payCosts(c_action, costs){
     costs = costs || adjustCosts(c_action);
     if (checkCosts(costs)){
+        if (unlimitedResources){
+            return true;
+        }
         Object.keys(costs).forEach(function (res){
             if (global.prestige.hasOwnProperty(res)){
                 let cost = costs[res]();
@@ -7550,7 +7558,7 @@ export function payCosts(c_action, costs){
                 // If the default job does not have enough workers, then the main game loop will deplete some other job
                 global.civic[global.civic.d_job].workers = Math.max(0, global.civic[global.civic.d_job].workers - cost);
             }
-            else if (res !== 'Morale' && res !== 'Army' && res !== 'HellArmy' && res !== 'Troops' && res !== 'Structs' && res !== 'Bool' && res !== 'Custom'){
+            else if (isResourceCost(res)){
                 let cost = costs[res]();
                 global.resource[res].amount -= cost;
                 if (res === 'Knowledge'){
@@ -7607,6 +7615,9 @@ export function templeCount(zig){
 function checkMaxCosts(costs){
     var test = true;
     Object.keys(costs).forEach(function (res){
+        if (unlimitedResources && isResourceCost(res)){
+            return;
+        }
         if (res === 'Custom'){
             // Do Nothing
         }
@@ -7677,6 +7688,9 @@ function checkMaxCosts(costs){
 export function checkCosts(costs){
     var test = true;
     Object.keys(costs).forEach(function (res){
+        if (unlimitedResources && isResourceCost(res)){
+            return;
+        }
         if (res === 'Custom'){
             let custom = costs[res]();
             if (!custom.met){
